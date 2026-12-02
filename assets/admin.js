@@ -162,7 +162,7 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     function focusable(modal) {
-        return Array.from(modal.querySelectorAll('a[href],button:not([disabled]),textarea:not([disabled]),input:not([disabled]),select:not([disabled]),[tabindex]:not([tabindex="-1"])')).filter((element) => element.offsetParent !== null);
+        return Array.from(modal.querySelectorAll('a[href],button:not([disabled]),textarea:not([disabled]),input:not([disabled]),select:not([disabled]),[tabindex]:not([tabindex="-1"])')).filter((element) => element.tabIndex >= 0 && !element.matches(':disabled') && !element.closest('[hidden], [inert]') && element.getClientRects().length > 0 && window.getComputedStyle(element).visibility === 'visible').sort((a, b) => (a.tabIndex || Number.MAX_SAFE_INTEGER) - (b.tabIndex || Number.MAX_SAFE_INTEGER));
     }
 
     function open(modal) {
@@ -170,11 +170,14 @@ document.addEventListener('DOMContentLoaded', function () {
         modal.classList.add('is-active');
         modal.setAttribute('aria-hidden', 'false');
 
-        const elements = focusable(modal);
-
-        if (elements.length) {
-            setTimeout(() => elements[0].focus(), 0);
-        }
+        modal.tabIndex = -1;
+        setTimeout(() => {
+            if (!modal.classList.contains('is-active')) {
+                return;
+            }
+            const elements = focusable(modal);
+            (elements[0] || modal).focus();
+        }, 0);
     }
 
     function close(modal) {
@@ -974,11 +977,18 @@ document.addEventListener('DOMContentLoaded', function () {
             const elements = focusable(activeModal);
 
             if (!elements.length) {
+                event.preventDefault();
+                activeModal.focus();
                 return;
             }
 
             const first = elements[0];
             const last = elements[elements.length - 1];
+            if (elements.indexOf(document.activeElement) === -1) {
+                event.preventDefault();
+                (event.shiftKey ? last : first).focus();
+                return;
+            }
 
             if (event.shiftKey && document.activeElement === first) {
                 event.preventDefault();
