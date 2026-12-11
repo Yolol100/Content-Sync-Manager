@@ -2,3 +2,21 @@
 /dist/
 __pycache__/
 *.pyc
+
+# Additional local-only credential, dependency and log protections
+.env
+.env.*
+.envrc
+node_modules/
+vendor/
+logs/
+*.log
+.secrets/
+auth.json
+composer-auth.json
+credentials.local.json
+!.env.example
+!.env.sample
+!.env.template
+!.env.dist
+!.env.*.example

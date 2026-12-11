@@ -90,7 +90,11 @@ with zipfile.ZipFile(archive) as package:
     if unexpected:
         raise SystemExit(f"Release archive contains development files: {unexpected}")
 
-checksum = hashlib.sha256(archive.read_bytes()).hexdigest()
+digest = hashlib.sha256()
+with archive.open("rb") as stream:
+    for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+        digest.update(chunk)
+checksum = digest.hexdigest()
 checksum_file.write_text(f"{checksum}  {archive.name}\n", encoding="ascii", newline="\n")
 print(f"Built {archive}")
 print(f"SHA-256 {checksum}")
